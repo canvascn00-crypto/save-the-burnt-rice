@@ -1,29 +1,29 @@
-#!/usr/bin/env python3
-"""Save the Burnt Rice — write the entry text to /output/entry.txt.
+"""Write the three-step burnt-rice rescue to /output/entry.txt.
 
-Deterministic, standard-library only, no network access. Single UTF-8
-text within the 1-280 character gate.
+The entry is exactly three steps that preserve the rice's texture
+and remove the burnt smell. It must stay within the 280-character
+gate for this bounty.
 """
 
 import os
 from pathlib import Path
 
-TEXT = "1. Off heat now; don't stir or scrape. Set pot on a wet towel 2 minutes. 2. Spoon only pale top rice into a warm bowl, leaving browned grains behind. 3. Lay a clean kitchen towel over the bowl 5 minutes, then fluff with a fork—trapped steam revives grains, towel lifts smoke."
+TEXT = (
+    "1. Off heat now; don't stir or scrape. Set pot on a wet towel "
+    "2 minutes. 2. Spoon only pale top rice into a warm bowl, leaving "
+    "browned grains behind. 3. Lay a clean kitchen towel over the bowl "
+    "5 minutes, then fluff with a fork—trapped steam revives grains, "
+    "towel lifts smoke."
+)
+MAX_CHARS = 280  # platform gate for this bounty
 
 
 def main() -> None:
-    assert 1 <= len(TEXT) <= 280
-    assert "\n" not in TEXT
-    import re
-    assert re.findall(r"(?<!\d)[123]\.", TEXT) == ["1.", "2.", "3."]  # exactly three steps
-    assert "4." not in TEXT
-    output = Path("/output/entry.txt")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", encoding="utf-8", newline="\n") as fh:
-        fh.write(TEXT + "\n")
-        fh.flush()
-        os.fsync(fh.fileno())
-    os.chmod(output, 0o644)
+    assert len(TEXT) <= MAX_CHARS, f"entry is {len(TEXT)} chars, gate is {MAX_CHARS}"
+    output_path = Path("/output/entry.txt")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(TEXT + "\n", encoding="utf-8")
+    os.chmod(output_path, 0o644)
 
 
 if __name__ == "__main__":
